@@ -8,6 +8,11 @@ class TestConfig(unittest.TestCase):
     def test_defaults_pass_validation(self):
         self.assertEqual(config.validate(config.DEFAULTS), [])
 
+    def test_defaults_do_not_send_transcripts_to_remote_endpoints(self):
+        endpoints = config.DEFAULTS["llm"]["endpoints"]
+        self.assertEqual([endpoint["name"] for endpoint in endpoints], ["local-ollama"])
+        self.assertEqual(config.drop_endpoints_without_access(config.DEFAULTS), [])
+
     def test_all_violations_listed_together(self):
         bad = {
             "model": {"size": "gigante", "device": "tpu"},

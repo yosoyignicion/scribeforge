@@ -23,8 +23,6 @@ DEFAULTS: dict = {
         "endpoints": [
             {"name": "local-ollama", "base_url": "http://localhost:11434/v1",
              "model": "qwen3:4b", "api_key_env": ""},
-            {"name": "groq", "base_url": "https://api.groq.com/openai/v1",
-             "model": "llama-3.3-70b-versatile", "api_key_env": "SCRIBEFORGE_API_KEY"},
         ],
     },
     "media": {"segment_threshold_h": 2, "block_minutes": 30, "block_overlap_s": 2.0},

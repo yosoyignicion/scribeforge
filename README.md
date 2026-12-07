@@ -1,10 +1,10 @@
 # ⚒️ ScribeForge-Local
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/badge/licencia-MIT-green) ![Tests](https://img.shields.io/badge/tests-30%20%2B%20QA%20E2E-brightgreen) ![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success) ![Modelo](https://img.shields.io/badge/transcripci%C3%B3n-100%25%20local-orange)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/badge/licencia-MIT-green) ![Tests](https://img.shields.io/badge/tests-31%20%2B%20QA%20E2E-brightgreen) ![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success) ![Modelo](https://img.shields.io/badge/transcripci%C3%B3n-100%25%20local-orange)
 
 > **Transcripción local con precisión quirúrgica + resúmenes LLM. Sin APIs de pago, sin muros de minutos.**
 
-Utilidad CLI en Python para creadores, periodistas e investigadores: procesa audio/vídeo de **cualquier duración**, transcribe con [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (CTranslate2) y genera actas, informes de entrevista o apuntes de clase con un LLM — local (Ollama/LM Studio) o híbrido (Groq).
+Utilidad CLI en Python para creadores, periodistas e investigadores: procesa audio/vídeo de **cualquier duración**, transcribe con [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (CTranslate2) y genera actas, informes de entrevista o apuntes con un LLM local. Los proveedores cloud son opcionales y requieren configuración explícita.
 
 ## 🎬 Demo
 
@@ -96,7 +96,7 @@ scribeforge <input> [opciones]
 
 ## ⚙️ config.yaml
 
-Sin config, usa defaults razonables (Ollama local → Groq como fallback). Copia esta plantilla:
+Sin configuración, solo intenta Ollama local. No envía texto a proveedores externos. Copia esta plantilla:
 
 ```yaml
 model:
@@ -114,13 +114,15 @@ llm:
     - name: local-ollama
       base_url: http://localhost:11434/v1
       model: qwen3:4b
-    - name: groq                       # fallback si no hay Ollama
-      base_url: https://api.groq.com/openai/v1
-      model: llama-3.3-70b-versatile
-      api_key_env: SCRIBEFORGE_API_KEY
+    # El proveedor cloud es opcional: añádelo solo si aceptas enviarle
+    # fragmentos de la transcripción para generar el resumen.
+    # - name: groq
+    #   base_url: https://api.groq.com/openai/v1
+    #   model: llama-3.3-70b-versatile
+    #   api_key_env: SCRIBEFORGE_API_KEY
 ```
 
-La validación es all-at-once: una config ilegal imprime **todas** las violaciones con campo y valor esperado. Config ausente ≠ error: sigue con defaults aviso una vez.
+La transcripción y el resumen usan Ollama local por defecto. Si añades un endpoint remoto, los fragmentos enviados para resumir salen de tu equipo. La validación imprime **todas** las violaciones de configuración con campo y valor esperado. Config ausente ≠ error: sigue con defaults y muestra un aviso una vez.
 
 ## 🧠 Arquitectura
 
@@ -132,13 +134,13 @@ input ──▶ processor    (ffmpeg → WAV 16 kHz mono; bloques >2 h con solap
 ```
 
 - **Caché durable**: la transcripción se guarda por `(hash del input, modelo, idioma)` en `outputs/.cache/<hash>.json` — reprocesar un archivo solo cuesta el resumen. Vive **fuera** del workdir efímero (lección verificada en QA).
-- **LLM resiliente**: timeouts, 2 reintentos backoff, fallback de endpoint, y sin API key salta al local con aviso — nunca aborta por eso.
+- **LLM resiliente**: timeouts, 2 reintentos backoff y fallback entre endpoints configurados explícitamente; el default es solo local.
 - **Prompts como datos**: `scribeforge/prompts/*.md` editables sin tocar código.
 
 ## 🧪 Calidad
 
 ```bash
-python3 -m unittest discover -s tests     # 30 smoke tests (stubs, sin red)
+python3 -m unittest discover -s tests     # 31 smoke tests (stubs, sin red)
 python3 tests/qa_fixture.py               # 16 checks end-to-end (ffmpeg real + stubs)
 ```
 

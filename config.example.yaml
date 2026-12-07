@@ -14,7 +14,9 @@ llm:
     - name: local-ollama
       base_url: http://localhost:11434/v1
       model: qwen3:4b
-    - name: groq                       # fallback si no hay Ollama
-      base_url: https://api.groq.com/openai/v1
-      model: llama-3.3-70b-versatile
-      api_key_env: SCRIBEFORGE_API_KEY
+    # Para usar un proveedor cloud, añádelo explícitamente. Los fragmentos de
+    # transcripción enviados al resumen saldrán entonces de tu equipo.
+    # - name: groq
+    #   base_url: https://api.groq.com/openai/v1
+    #   model: llama-3.3-70b-versatile
+    #   api_key_env: SCRIBEFORGE_API_KEY

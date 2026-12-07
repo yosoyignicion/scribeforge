@@ -23,4 +23,5 @@
 - Caché de transcripción por `(hash input, modelo, idioma)` en `outputs/.cache/` — fuera del workdir efímero a propósito. No moverla.
 - Prompts como datos: `scribeforge/prompts/{interview,meeting,lecture}.md`, editables sin tocar código. Están en `package-data` (`.md`): el glob ya cubre ficheros nuevos.
 - `config.yaml` en la raíz es opcional: si falta, sigue con defaults avisando una vez (no es error). API key del LLM remoto: env `SCRIBEFORGE_API_KEY`.
+- Los defaults de LLM son solo locales. Añadir un endpoint remoto a `config.yaml` es una decisión explícita porque sus fragmentos de transcripción se envían a ese proveedor.
 - El resumen LLM nunca aborta el pipeline: si no hay endpoint, entrega la transcripción con aviso (exit 0).
